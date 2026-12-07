@@ -1,7 +1,10 @@
 package com.alcatraz.client;
 
 import javax.swing.*;
+import java.io.IOException;
 import java.net.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.*;
 
@@ -26,8 +29,9 @@ public final class ClientApplication {
             }
             options.put(key, arg.substring(separator + 1));
         }
-        var servers = Arrays.stream(options.getOrDefault("servers",
-                "http://127.0.0.1:8080,http://127.0.0.1:8081").split(",")).map(ClientHttp::baseUrl).toList();
+        String serverList = options.containsKey("servers") ? options.get("servers")
+                : defaultServers(Path.of("network.properties"));
+        var servers = Arrays.stream(serverList.split(",")).map(ClientHttp::baseUrl).toList();
         int port = Integer.parseInt(options.getOrDefault("callback-port", "0"));
         long timeout = Long.parseLong(options.getOrDefault("registration-timeout-ms", "20000"));
         if (port < 0 || port > 65535 || timeout <= 0) throw new IllegalArgumentException("Invalid port or timeout");
@@ -38,6 +42,7 @@ public final class ClientApplication {
             throw new IllegalArgumentException("Callback host must be a reachable address");
         }
         String callbackHost = host;
+        System.out.println("Registration servers " + servers + ", callback host " + callbackHost);
         var http = new ClientHttp();
         var registration = new RegistrationClient(http, servers, Duration.ofMillis(timeout));
         SwingUtilities.invokeAndWait(() -> {
@@ -49,6 +54,25 @@ public final class ClientApplication {
                 throw new IllegalStateException("Client startup failed", e);
             }
         });
+    }
+
+    /**
+     * Reads server1 and server2 from the network file; without the file both servers are local.
+     * @param file network.properties in the working directory
+     * @return comma-separated server URLs
+     */
+    static String defaultServers(Path file) throws IOException {
+        if (!Files.exists(file)) return "http://127.0.0.1:8080,http://127.0.0.1:8081";
+        var network = new Properties();
+        try (var reader = Files.newBufferedReader(file)) {
+            network.load(reader);
+        }
+        String first = network.getProperty("server1", "").trim();
+        String second = network.getProperty("server2", "").trim();
+        if (first.isEmpty() || second.isEmpty()) {
+            throw new IllegalArgumentException("network.properties needs both server1 and server2");
+        }
+        return "http://" + first + ":8080,http://" + second + ":8080";
     }
 
     /**
