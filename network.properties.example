@@ -1,0 +1,10 @@
+# Copy this file to network.properties and enter the current hotspot IPv4 addresses
+# of the two server laptops (see ipconfig). Every laptop must use the same values.
+# network.properties is ignored by Git.
+server1=192.168.43.10
+server2=192.168.43.11
+
+# Optional. These are the defaults; if changed, change them on every laptop.
+http.port=8080
+cluster.port=7800
+callback.port=9001

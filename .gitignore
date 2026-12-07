@@ -35,3 +35,6 @@ build/
 # Supplied course files must never be published.
 vendor/alcatraz-java/
 **/resources/static/alcatraz-java/
+
+# Local network settings (hotspot addresses); copy from network.properties.example.
+/network.properties

@@ -40,6 +40,33 @@ client JAR either. All Maven `target` directories are ignored. Maven may warn
 about the local system dependency; this keeps the course library out of public
 repositories and avoids a separate installation step.
 
+## Quick start on a hotspot (Windows)
+
+One-time, per laptop: install JDK 21 and Maven, copy the course files to
+`vendor/alcatraz-java/`, and run `setup-firewall.ps1` in an administrator
+PowerShell (after creating `network.properties`).
+
+1. Connect all laptops to the same hotspot.
+2. Copy `network.properties.example` to `network.properties` and enter the current
+   IPv4 addresses of the two server laptops. Distribute the same file to everyone;
+   it is ignored by Git. If an address changes, everyone updates it and restarts.
+3. On the server laptops run `.\start-server.ps1`. Start the first one, wait for
+   its `Cluster view` log line, then start the second. One server alone also works.
+4. On every player laptop run `.\start-client.ps1`.
+
+If PowerShell blocks scripts, use
+`powershell -ExecutionPolicy Bypass -File .\start-client.ps1`.
+After pulling code changes add `-Build`; otherwise an existing JAR is reused.
+
+The client advertises this laptop's listed server address, or the address in the
+servers' subnet. If that is ambiguous it stops and lists the adapters; choose one
+with `-Address <ip>`. A second client on one laptop needs `-CallbackPort 9002`;
+the firewall rule only covers the configured callback port, so such a second
+client is reachable from that laptop only.
+
+The servers do not merge after a split. If both were started while they could not
+reach each other, each acts as primary: stop one, check the network, restart it.
+
 ## Run the client
 
 After starting the registration server(s), open one terminal per player:
